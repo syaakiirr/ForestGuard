@@ -1,0 +1,56 @@
+# ForestGuard local stack. `docker compose up -d db` is enough for development;
+# `docker compose --profile full up -d --build` runs everything in containers.
+name: forestguard
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: forestguard
+      POSTGRES_USER: forestguard
+      POSTGRES_PASSWORD: ${FG_DB_PASSWORD:-forestguard_dev}
+    ports: ["55432:5432"]
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U forestguard -d forestguard"]
+      interval: 5s
+      retries: 20
+
+
+  api:
+    profiles: [full]
+    build: { context: ., dockerfile: api/Dockerfile }
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      ConnectionStrings__Default: Host=db;Port=5432;Database=forestguard;Username=forestguard;Password=${FG_DB_PASSWORD:-forestguard_dev}
+      Storage__Provider: FileSystem
+      Storage__RootPath: /data/objects
+      Jwt__Key: ${FG_JWT_KEY:-dev-only-change-me-dev-only-change-me-0123456789}
+      Worker__ApiKey: ${FG_WORKER_KEY:-dev-worker-key}
+      Cors__Origins: http://localhost:5173
+      # Demo accounts are created only when a password is supplied (FG_DEMO_PASSWORD).
+      Seed__DemoUsers: "true"
+      Seed__DemoPassword: ${FG_DEMO_PASSWORD:-}
+      Monitoring__AutoSchedule: ${FG_AUTO_SCHEDULE:-false}
+    volumes: [objdata:/data/objects]
+    ports: ["5080:8080"]
+
+  worker:
+    profiles: [full]
+    build: ./worker
+    depends_on: [api]
+    environment:
+      FG_API_URL: http://api:8080
+      FG_WORKER_KEY: ${FG_WORKER_KEY:-dev-worker-key}
+    restart: unless-stopped
+
+  web:
+    profiles: [full]
+    build: ./web
+    depends_on: [api]
+    ports: ["5173:80"]
+
+volumes:
+  dbdata:
+  objdata:

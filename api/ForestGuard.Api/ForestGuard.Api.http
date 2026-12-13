@@ -1,0 +1,6 @@
+@ForestGuard.Api_HostAddress = http://localhost:5145
+
+GET {{ForestGuard.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

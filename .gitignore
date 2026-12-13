@@ -1,0 +1,17 @@
+# Build output
+**/bin/
+**/obj/
+web/node_modules/
+web/dist/
+worker/.venv/
+**/__pycache__/
+.pytest_cache/
+
+# Local runtime data (processing outputs, uploaded files, tokens, logs)
+worker/output/
+api/ForestGuard.Api/storage/
+.run/
+.env
+
+# Local secrets (copy appsettings.Development.example.json)
+api/ForestGuard.Api/appsettings.Development.json

@@ -1,0 +1,60 @@
+@import "tailwindcss";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+/*
+  Design decisions (antislop R-31):
+  - Palette: forest green (primary actions, approved/legal state) on warm paper neutrals; a single rust
+    accent reserved for potential-violation signals so alerts are the only thing that "shouts".
+  - Fixed light theme: officers compare satellite imagery and read maps in daylight/field conditions;
+    a neutral light surround keeps imagery colours honest. No toggle is shipped (R-21 reason recorded).
+  - IBM Plex Sans: built for technical/public-sector interfaces, tabular figures for hectares and dates.
+    IBM Plex Mono only for reference numbers and coordinates (functional, small), forming the
+    "survey tag" identity motif. Fonts are self-hosted (no third-party render-blocking, R-40).
+  - Radius 3-4px: documents and forms, not consumer app chrome.
+*/
+@theme {
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --color-paper: #f6f5f0;
+  --color-panel: #ffffff;
+  --color-line: #d9d6cc;
+  --color-ink: #1c2420;
+  --color-ink-soft: #4a5550;     /* 7.4:1 on paper */
+  --color-forest: #1f4d3a;       /* 9.6:1 on white */
+  --color-forest-soft: #e3ece6;
+  --color-rust: #a63a17;         /* 6.0:1 on white, accent for alerts only */
+  --color-rust-soft: #f7e4dc;
+  --color-amber: #7a4d00;        /* 7.3:1 on white */
+  --color-amber-soft: #f6ead2;
+  --color-slate: #45505a;
+  --color-slate-soft: #e6e9ec;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* R-39: every enabled control shows the pointer; disabled shows not-allowed. */
+a[href], button, summary, select, label[for], input[type="checkbox"], input[type="radio"], [role="button"], [role="tab"] { cursor: pointer; }
+button:disabled, input:disabled, select:disabled, textarea:disabled { cursor: not-allowed; }
+
+/* R-32: one clear focus indicator, replacing (not removing) the outline. */
+:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+.leaflet-container { font-family: var(--font-sans); background: #e8e6df; }
+.leaflet-popup-content { margin: 10px 12px; font-size: 13px; line-height: 1.45; }
